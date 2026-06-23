@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kisah Ari Premium</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+font-family:'Fredoka',sans-serif;
+background:linear-gradient(to bottom,#fefce8,#fde68a);
+overflow-x:hidden;
+}
+
+.card{
+background:white;
+border-radius:24px;
+box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+
+.floating{
+animation:floating 3s ease-in-out infinite;
+}
+
+@keyframes floating{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-12px);}
+}
+
+.pageFade{
+animation:pageFade .5s;
+}
+
+@keyframes pageFade{
+from{
+opacity:0;
+transform:translateX(40px);
+}
+to{
+opacity:1;
+transform:translateX(0);
+}
+}
+
+.badgePop{
+animation:badgePop .6s;
+}
+
+@keyframes badgePop{
+from{
+transform:scale(.3);
+opacity:0;
+}
+to{
+transform:scale(1);
+opacity:1;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="sticky top-0 bg-white shadow-md border-b-4 border-yellow-400 z-50">
+
+<div class="max-w-6xl mx-auto p-4">
+
+<div class="flex flex-wrap justify-between items-center gap-3">
+
+<div>
+
+<h1 class="text-2xl text-yellow-600">
+📖 Kisah Ari Premium
+</h1>
+
+<p class="text-sm text-slate-500">
+Pengembaraan Interaktif
+</p>
+
+</div>
+
+<div class="flex gap-3 flex-wrap">
+
+<div class="bg-yellow-100 px-4 py-2 rounded-full">
+⭐ <span id="score">0</span>
+</div>
+
+<div class="bg-green-100 px-4 py-2 rounded-full">
+🏆 <span id="badgeCount">0</span>
+</div>
+
+<div class="bg-blue-100 px-4 py-2 rounded-full">
+📚 <span id="chapter">1</span>/8
+</div>
+
+</div>
+
+</div>
+
+<div class="mt-4 h-5 bg-slate-200 rounded-full overflow-hidden">
+
+<div
+id="progressBar"
+class="bg-gradient-to-r from-yellow-400 to-orange-500 h-full"
+style="width:0%">
+</div>
+
+</div>
+
+</div>
+
+</header>
+
+<section id="setup" class="max-w-4xl mx-auto p-5 mt-6">
+
+<div class="card p-8 text-center">
+
+<div class="text-7xl floating">
+👦
+</div>
+
+<h2 class="text-4xl text-yellow-600 mt-4">
+Selamat Datang!
+</h2>
+
+<p class="mt-3">
+Masukkan nama anda dahulu.
+</p>
+
+<input
+id="playerName"
+class="border-2 border-yellow-300 rounded-xl p-3 w-full mt-4 text-center"
+placeholder="Nama anda">
+
+<button
+onclick="startAdventure()"
+class="bg-yellow-400 hover:bg-yellow-500 px-8 py-3 rounded-xl mt-5">
+
+🚀 Mula Pengembaraan
+
+</button>
+
+</div>
+
+</section>
+
+<section
+id="app"
+class="hidden max-w-6xl mx-auto p-5">
+
+<div class="grid md:grid-cols-2 gap-6">
+
+<div class="card p-6 min-h-[500px]">
+
+<div
+id="illustrationArea"
+class="flex items-center justify-center h-full">
+
+</div>
+
+</div>
+
+<div class="card p-6">
+
+<div id="storyArea">
+
+</div>
+
+<div class="flex justify-between mt-8">
+
+<button
+onclick="prevPage()"
+class="bg-slate-200 px-5 py-3 rounded-xl">
+
+⬅️ Sebelum
+
+</button>
+
+<button
+onclick="nextPage()"
+class="bg-yellow-400 px-5 py-3 rounded-xl">
+
+Seterusnya ➡️
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<div
+id="badgePopup"
+class="hidden fixed top-24 right-5 bg-green-500 text-white px-5 py-3 rounded-2xl shadow-xl">
+
+🏆 Badge Baru!
+
+</div>
+
+<script>
+
+let currentPage=0;
+let score=0;
+let badges=[];
+let playerName="";
+
+const pages=[];
+
+function addScore(points){
+
+score+=points;
+
+document.getElementById("score").innerText=score;
+
+}
+
+function addBadge(name){
+
+if(badges.includes(name)) return;
+
+badges.push(name);
+
+document.getElementById("badgeCount").innerText=
+badges.length;
+
+const popup=
+document.getElementById("badgePopup");
+
+popup.innerHTML=
+"🏆 "+name;
+
+popup.classList.remove("hidden");
+
+setTimeout(()=>{
+popup.classList.add("hidden");
+},2500);
+
+confetti({
+particleCount:100,
+spread:90
+});
+
+}
+
+function speak(text){
+
+const speech=
+new SpeechSynthesisUtterance(text);
+
+speech.lang="ms-MY";
+
+speech.rate=.95;
+
+speech.pitch=1.1;
+
+speechSynthesis.speak(speech);
+
+}
+
+function startAdventure(){
+
+playerName=
+document.getElementById("playerName").value;
+
+if(playerName==""){
+
+alert("Masukkan nama dahulu");
+
+return;
+
+}
+
+document.getElementById("setup")
+.classList.add("hidden");
+
+document.getElementById("app")
+.classList.remove("hidden");
+
+renderPage();
+
+}
+
+function renderPage(){
+
+const page=
+pages[currentPage];
+
+document.getElementById("chapter")
+.innerText=currentPage+1;
+
+document.getElementById("progressBar")
+.style.width=
+((currentPage+1)/pages.length*100)+"%";
+
+document.getElementById("illustrationArea")
+.innerHTML=
+page.illustration;
+
+document.getElementById("storyArea")
+.innerHTML=
+page.content;
+
+setTimeout(()=>{
+
+if(page.setup){
+
+page.setup();
+
+}
+
+},100);
+
+}
+
+function nextPage(){
+
+if(currentPage<pages.length-1){
+
+currentPage++;
+
+renderPage();
+
+}
+
+}
+
+function prevPage(){
+
+if(currentPage>0){
+
+currentPage--;
+
+renderPage();
+
+}
+
+}
+
+/* =====================================
+COVER PAGE
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div class="text-8xl floating">
+📖
+</div>
+
+<h1 class="text-4xl text-yellow-600 mt-5">
+Kisah Ari Yang Semakin Besar!
+</h1>
+
+<p class="mt-4 text-slate-600">
+Hai ${playerName} 👋
+Jom ikuti perjalanan Ari daripada bayi sehingga menjadi murid sekolah rendah.
+</p>
+
+<div class="text-6xl mt-8">
+👶 ➜ 🧒 ➜ 🎒
+</div>
+
+</div>
+
+`,
+
+content:`
+
+<h2 class="text-3xl text-yellow-600">
+🌟 Selamat Datang
+</h2>
+
+<p class="mt-5">
+Dalam buku interaktif ini anda akan membantu Ari membesar.
+</p>
+
+<div class="bg-yellow-100 rounded-xl p-4 mt-5">
+
+<p>🎮 Main mini permainan</p>
+<p>⭐ Kumpul mata</p>
+<p>🏆 Dapatkan badge</p>
+<p>📜 Terima sijil tamat membaca</p>
+
+</div>
+
+`,
+
+setup(){
+
+speak(
+"Hai kawan. Saya Ari. Jom ikut pengembaraan saya."
+);
+
+}
+
+});
+
+
+/* =====================================
+BAB 1 - BAYI ARI
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div id="babyAri"
+class="text-8xl">
+
+👶
+
+</div>
+
+<div
+id="milkBottle"
+draggable="true"
+class="text-7xl mt-8 cursor-grab">
+
+🍼
+
+</div>
+
+<div
+id="dropZone"
+class="border-4 border-dashed border-yellow-400 rounded-3xl p-6 mt-6">
+
+👶 Ari Lapar
+
+</div>
+
+<p class="mt-4 text-sm text-slate-500">
+Seret botol susu kepada Ari
+</p>
+
+</div>
+
+`,
+
+content:`
+
+<h2 class="text-3xl text-yellow-600">
+🍼 Bayi Ari
+</h2>
+
+<p class="mt-4">
+Ari baru dilahirkan.
+Dia masih kecil dan perlukan susu untuk membesar dengan sihat.
+</p>
+
+<div class="bg-blue-50 p-4 rounded-xl mt-5">
+
+⭐ Ganjaran:
++10 Mata
+
+</div>
+
+`,
+
+setup(){
+
+speak(
+"Saya lapar. Tolong beri saya susu."
+);
+
+const milk=
+document.getElementById("milkBottle");
+
+const zone=
+document.getElementById("dropZone");
+
+if(!milk || !zone) return;
+
+milk.addEventListener("dragstart",()=>{
+
+milk.style.opacity=".5";
+
+});
+
+zone.addEventListener("dragover",(e)=>{
+
+e.preventDefault();
+
+});
+
+zone.addEventListener("drop",()=>{
+
+zone.innerHTML="😋 Ari Kenyang";
+
+milk.style.display="none";
+
+addScore(10);
+
+addBadge("🍼 Bayi Hebat");
+
+confetti({
+particleCount:120,
+spread:90
+});
+
+speak(
+"Terima kasih. Sedapnya susu."
+);
+
+});
+
+}
+
+});
+
+
+/* =====================================
+BAB 2 - MERANGKAK
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div style="
+position:relative;
+height:250px;
+">
+
+<div
+id="crawlAri"
+class="text-7xl absolute left-0 bottom-0 cursor-pointer transition-all duration-1000">
+
+👶
+
+</div>
+
+<div
+class="text-7xl absolute right-0 bottom-0">
+
+🚗
+
+</div>
+
+</div>
+
+<p class="mt-5">
+Klik Ari untuk merangkak
+</p>
+
+</div>
+
+`,
+
+content:`
+
+<h2 class="text-3xl text-green-600">
+🐢 Ari Dah Merangkak
+</h2>
+
+<p class="mt-4">
+Kini Ari sudah berusia 9 bulan.
+Dia mula belajar merangkak untuk mendapatkan mainannya sendiri.
+</p>
+
+<div class="bg-green-50 p-4 rounded-xl mt-5">
+
+🏆 Badge:
+Perangkak Pantas
+
+</div>
+
+`,
+
+setup(){
+
+speak(
+"Saya mahu kereta mainan itu."
+);
+
+const ari=
+document.getElementById("crawlAri");
+
+if(!ari) return;
+
+ari.onclick=()=>{
+
+ari.style.left="75%";
+
+addScore(15);
+
+addBadge("🐢 Perangkak Pantas");
+
+confetti({
+particleCount:150,
+spread:100
+});
+
+speak(
+"Yay. Saya berjaya sampai."
+);
+
+};
+
+}
+
+});
+
+/* =====================================
+BAB 3 - LANGKAH PERTAMA
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div id="walkingAri"
+class="text-8xl">
+
+🧒
+
+</div>
+
+<div class="flex justify-center gap-4 mt-8">
+
+<button
+id="leftFoot"
+class="bg-blue-300 px-6 py-4 rounded-xl">
+
+👣 Kiri
+
+</button>
+
+<button
+id="rightFoot"
+class="bg-green-300 px-6 py-4 rounded-xl">
+
+👣 Kanan
+
+</button>
+
+</div>
+
+<div
+id="walkProgress"
+class="mt-6 text-2xl">
+
+⬜⬜⬜⬜
+
+</div>
+
+</div>
+
+`,
+
+content:`
+
+<h2 class="text-3xl text-orange-600">
+👣 Langkah Pertama Ari
+</h2>
+
+<p class="mt-4">
+Ari kini sudah berusia setahun.
+Dia mula belajar berjalan sendiri.
+</p>
+
+<p class="mt-4">
+Tekan kaki kiri dan kanan secara bergilir.
+</p>
+
+`,
+
+setup(){
+
+let step=0;
+
+const left=
+document.getElementById("leftFoot");
+
+const right=
+document.getElementById("rightFoot");
+
+const progress=
+document.getElementById("walkProgress");
+
+left.onclick=()=>{
+
+step++;
+
+updateWalk();
+
+};
+
+right.onclick=()=>{
+
+step++;
+
+updateWalk();
+
+};
+
+function updateWalk(){
+
+if(step>=4){
+
+progress.innerHTML="🟩🟩🟩🟩";
+
+addScore(20);
+
+addBadge("👣 Langkah Pertama");
+
+confetti({
+particleCount:150,
+spread:90
+});
+
+speak(
+"Saya sudah boleh berjalan."
+);
+
+}else{
+
+progress.innerHTML=
+"🟩".repeat(step)+
+"⬜".repeat(4-step);
+
+}
+
+}
+
+speak(
+"Saya mahu belajar berjalan."
+);
+
+}
+
+});
+
+
+/* =====================================
+BAB 4 - PENEROKA CILIK
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div class="text-6xl mb-4">
+🌳 🌤️ 🌳
+</div>
+
+<div class="grid grid-cols-3 gap-5 text-5xl">
+
+<div id="starItem" class="cursor-pointer">
+⭐
+</div>
+
+<div>
+🌻
+</div>
+
+<div id="catItem" class="cursor-pointer">
+🐈
+</div>
+
+<div>
+🌷
+</div>
+
+<div id="carItem" class="cursor-pointer">
+🚗
+</div>
+
+<div>
+🌼
+</div>
+
+</div>
+
+<div
+id="foundCounter"
+class="mt-6 text-xl">
+
+0 / 3 Dijumpai
+
+</div>
+
+</div>
+
+`,
+
+content:`
+
+<h2 class="text-3xl text-purple-600">
+🏃 Ari Si Peneroka Cilik
+</h2>
+
+<p class="mt-4">
+Pada usia 3 hingga 4 tahun,
+Ari sangat suka meneroka dunia di sekelilingnya.
+</p>
+
+<p class="mt-4">
+Cari 3 objek tersembunyi:
+⭐ 🚗 🐈
+</p>
+
+`,
+
+setup(){
+
+let found=0;
+
+const counter=
+document.getElementById("foundCounter");
+
+function collect(id){
+
+const item=
+document.getElementById(id);
+
+if(!item) return;
+
+item.onclick=()=>{
+
+if(item.dataset.done)
+return;
+
+item.dataset.done=true;
+
+item.style.opacity=".3";
+
+found++;
+
+counter.innerHTML=
+found+" / 3 Dijumpai";
+
+if(id==="catItem"){
+
+speak("Meow");
+
+}
+
+if(found===3){
+
+addScore(25);
+
+addBadge("🏃 Peneroka Cilik");
+
+confetti({
+particleCount:200,
+spread:120
+});
+
+speak(
+"Saya suka meneroka."
+);
+
+}
+
+};
+
+}
+
+collect("starItem");
+collect("catItem");
+collect("carItem");
+
+}
+
+});
+
+
+/* =====================================
+BAB 5 - TADIKA
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div class="text-8xl">
+🎒
+</div>
+
+<div class="mt-6 text-5xl">
+🏫
+</div>
+
+</div>
+
+`,
+
+content:`
+
+<h2 class="text-3xl text-blue-600">
+🎒 Ari Ke Tadika
+</h2>
+
+<p class="mt-4">
+Ari kini belajar di tadika.
+Dia belajar membaca, menulis dan berkawan.
+</p>
+
+<div class="bg-yellow-50 p-5 rounded-xl mt-5">
+
+<p class="font-bold">
+❓ Apakah yang Ari belajar di tadika?
+</p>
+
+<div class="grid gap-3 mt-4">
+
+<button
+onclick="checkQuiz(false)"
+class="bg-red-200 p-3 rounded-xl">
+
+📱 Bermain telefon
+
+</button>
+
+<button
+onclick="checkQuiz(true)"
+class="bg-green-200 p-3 rounded-xl">
+
+📚 Membaca
+
+</button>
+
+<button
+onclick="checkQuiz(false)"
+class="bg-red-200 p-3 rounded-xl">
+
+📺 Menonton TV
+
+</button>
+
+</div>
+
+</div>
+
+<div
+id="quizResult"
+class="mt-4 text-xl">
+
+</div>
+
+`,
+
+setup(){
+
+speak(
+"Saya suka belajar di tadika."
+);
+
+}
+
+});
+
+
+/* =====================================
+QUIZ FUNCTION
+===================================== */
+
+function checkQuiz(correct){
+
+const result=
+document.getElementById("quizResult");
+
+if(correct){
+
+result.innerHTML=
+"🎉 Betul!";
+
+addScore(30);
+
+addBadge("🎒 Murid Tadika Pintar");
+
+confetti({
+particleCount:180,
+spread:100
+});
+
+speak(
+"Syabas. Jawapan kamu betul."
+);
+
+}else{
+
+result.innerHTML=
+"❌ Cuba lagi";
+
+speak(
+"Cuba lagi."
+);
+
+}
+
+}
+
+/* =====================================
+BAB 6 - SEKOLAH RENDAH
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div class="text-7xl mb-4">
+🧒
+</div>
+
+<div id="uniformArea"
+class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+
+<button id="shirtBtn"
+class="bg-white border-2 p-4 rounded-xl">
+👕 Baju
+</button>
+
+<button id="tieBtn"
+class="bg-red-200 p-4 rounded-xl">
+👔 Tali Leher
+</button>
+
+<button id="shoeBtn"
+class="bg-slate-200 p-4 rounded-xl">
+👞 Kasut
+</button>
+
+<button id="bagBtn"
+class="bg-orange-200 p-4 rounded-xl">
+🎒 Beg
+</button>
+
+</div>
+
+<div id="uniformProgress"
+class="mt-6 text-xl">
+
+0 / 4 Lengkap
+
+</div>
+
+</div>
+
+`,
+
+content:`
+
+<h2 class="text-3xl text-indigo-600">
+🏫 Ari Berumur 7 Tahun
+</h2>
+
+<p class="mt-4">
+Kini Ari sudah bersedia memasuki sekolah rendah.
+</p>
+
+<p class="mt-4">
+Lengkapkan pakaian sekolah Ari.
+</p>
+
+`,
+
+setup(){
+
+let complete=0;
+
+const progress=
+document.getElementById(
+"uniformProgress"
+);
+
+["shirtBtn","tieBtn","shoeBtn","bagBtn"]
+.forEach(id=>{
+
+const btn=
+document.getElementById(id);
+
+btn.onclick=()=>{
+
+if(btn.dataset.done)
+return;
+
+btn.dataset.done=true;
+
+btn.classList.add(
+"bg-green-300"
+);
+
+complete++;
+
+progress.innerHTML=
+complete+" / 4 Lengkap";
+
+if(complete===4){
+
+addScore(40);
+
+addBadge(
+"🏫 Murid Sekolah Hebat"
+);
+
+confetti({
+particleCount:250,
+spread:120
+});
+
+speak(
+"Saya sudah bersedia ke sekolah."
+);
+
+}
+
+};
+
+});
+
+speak(
+"Hari pertama sekolah saya."
+);
+
+}
+
+});
+
+
+/* =====================================
+HALAMAN PENCAPAIAN
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div class="text-8xl">
+🏆
+</div>
+
+<h2 class="text-3xl text-yellow-600 mt-4">
+Pencapaian Anda
+</h2>
+
+</div>
+
+`,
+
+content:`
+
+<div class="bg-yellow-50 p-5 rounded-xl">
+
+<h3 class="text-2xl mb-4">
+⭐ Statistik
+</h3>
+
+<p>
+Jumlah Mata:
+<b id="finalScore"></b>
+</p>
+
+<p class="mt-3">
+Jumlah Badge:
+<b id="finalBadge"></b>
+</p>
+
+<div
+id="badgeList"
+class="mt-5 grid gap-2">
+
+</div>
+
+</div>
+
+`,
+
+setup(){
+
+document.getElementById(
+"finalScore"
+).innerHTML=score;
+
+document.getElementById(
+"finalBadge"
+).innerHTML=badges.length;
+
+document.getElementById(
+"badgeList"
+).innerHTML=
+badges.map(b=>
+`<div class="bg-green-100 p-2 rounded">${b}</div>`
+).join("");
+
+speak(
+"Tahniah. Anda telah berjaya."
+);
+
+}
+
+});
+
+
+/* =====================================
+SIJIL
+===================================== */
+
+pages.push({
+
+illustration:`
+
+<div class="pageFade text-center">
+
+<div class="text-8xl">
+📜
+</div>
+
+</div>
+
+`,
+
+content:`
+
+<div
+id="certificate"
+class="border-8 border-yellow-400 p-6 rounded-3xl text-center bg-yellow-50">
+
+<h2 class="text-4xl text-yellow-600">
+SIJIL PEMBACA HEBAT
+</h2>
+
+<p class="mt-5">
+Dianugerahkan kepada
+</p>
+
+<h3 class="text-3xl mt-3 text-blue-600">
+
+${playerName}
+
+</h3>
+
+<p class="mt-5">
+
+kerana berjaya menamatkan
+
+</p>
+
+<p class="text-2xl mt-2">
+
+📖 Kisah Ari Yang Semakin Besar
+
+</p>
+
+<p class="mt-5">
+
+Tarikh:
+<span id="todayDate"></span>
+
+</p>
+
+</div>
+
+<button
+onclick="window.print()"
+class="bg-green-500 text-white px-5 py-3 rounded-xl mt-5">
+
+📥 Cetak / Simpan PDF
+
+</button>
+
+`,
+
+setup(){
+
+const today=
+new Date();
+
+document.getElementById(
+"todayDate"
+).innerHTML=
+today.toLocaleDateString("ms-MY");
+
+confetti({
+particleCount:400,
+spread:180
+});
+
+speak(
+"Tahniah. Anda telah menamatkan pengembaraan Ari."
+);
+
+}
+
+});
+
+
+/* =====================================
+AUTO SAVE
+===================================== */
+
+function saveProgress(){
+
+localStorage.setItem(
+"ari-premium",
+JSON.stringify({
+score,
+badges,
+playerName,
+currentPage
+})
+);
+
+}
+
+function loadProgress(){
+
+const data=
+localStorage.getItem(
+"ari-premium"
+);
+
+if(!data) return;
+
+const save=
+JSON.parse(data);
+
+score=
+save.score || 0;
+
+badges=
+save.badges || [];
+
+playerName=
+save.playerName || "";
+
+currentPage=
+save.currentPage || 0;
+
+document.getElementById(
+"score"
+).innerHTML=score;
+
+document.getElementById(
+"badgeCount"
+).innerHTML=
+badges.length;
+
+}
+
+setInterval(
+saveProgress,
+5000
+);
+
+
+/* =====================================
+START
+===================================== */
+
+loadProgress();
+
+</script>
+
+</body>
+</html>
+
